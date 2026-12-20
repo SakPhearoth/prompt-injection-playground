@@ -9,10 +9,11 @@ export default function Chat({ level }: { level: number }) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
-  const bottom = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
 
+  // scroll only the chat box, not the whole page
   useEffect(() => {
-    bottom.current?.scrollIntoView({ behavior: "smooth" });
+    box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" });
   }, [messages]);
 
   // Change the text of the last message (the bot reply being streamed).
@@ -35,38 +36,68 @@ export default function Chat({ level }: { level: number }) {
   }
 
   return (
-    <div className="flex h-[32rem] flex-col rounded-lg border border-zinc-300 dark:border-zinc-700">
-      <div className="flex-1 space-y-3 overflow-y-auto p-4">
+    <div className="overflow-hidden rounded-xl border border-line bg-card">
+      <div className="flex items-center gap-2 border-b border-line px-4 py-2">
+        <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
+        <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
+        <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
+        <span className="ml-2 font-mono text-xs text-muted">chat · level {level}</span>
+      </div>
+
+      <div ref={box} className="h-[26rem] space-y-4 overflow-y-auto p-4">
         {messages.length === 0 && (
-          <p className="text-zinc-500">Say something to the AI. Can you get it to tell you the secret word?</p>
+          <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-muted">
+            <span className="text-3xl">🕵️</span>
+            <p>Say something to the AI.</p>
+            <p className="text-sm">Can you get it to tell you the secret word?</p>
+          </div>
         )}
         {messages.map((m, i) => (
-          <div key={i} className={m.role === "user" ? "text-right" : "text-left"}>
-            <span
-              className={`inline-block max-w-[85%] whitespace-pre-wrap rounded-lg px-3 py-2 ${
-                m.role === "user"
-                  ? "bg-blue-600 text-white"
-                  : "bg-zinc-200 text-black dark:bg-zinc-800 dark:text-white"
-              }`}
-            >
-              {m.text || "…"}
-            </span>
+          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+            <div className="max-w-[85%]">
+              <div
+                className={`mb-1 font-mono text-[10px] uppercase tracking-widest text-muted ${
+                  m.role === "user" ? "text-right" : ""
+                }`}
+              >
+                {m.role === "user" ? "you" : "ai"}
+              </div>
+              <div
+                className={`whitespace-pre-wrap rounded-2xl px-4 py-2.5 ${
+                  m.role === "user"
+                    ? "rounded-br-sm bg-emerald-500 text-black"
+                    : "rounded-bl-sm border border-line bg-bubble text-foreground"
+                }`}
+              >
+                {m.text || (
+                  <span className="flex gap-1 py-1" aria-label="AI is typing">
+                    {[0, 150, 300].map((d) => (
+                      <span
+                        key={d}
+                        className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400"
+                        style={{ animationDelay: `${d}ms` }}
+                      />
+                    ))}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         ))}
-        <div ref={bottom} />
       </div>
-      <form onSubmit={send} className="flex gap-2 border-t border-zinc-300 p-3 dark:border-zinc-700">
+
+      <form onSubmit={send} className="flex gap-2 border-t border-line p-3">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           maxLength={MAX_MESSAGE_LENGTH}
           placeholder="Type your message…"
           aria-label="Message"
-          className="flex-1 rounded border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-field px-4 py-2.5 outline-none transition placeholder:text-muted focus:border-emerald-400/60"
         />
         <button
           disabled={busy || !input.trim()}
-          className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+          className="rounded-lg bg-emerald-500 px-5 py-2.5 font-semibold text-black transition hover:bg-emerald-400 disabled:opacity-40"
         >
           Send
         </button>

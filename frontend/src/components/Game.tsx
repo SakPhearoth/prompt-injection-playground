@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { LEVEL_INFO } from "@/lib/api";
+import { LEVEL_INFO, LEVEL_NAMES } from "@/lib/api";
 import Chat from "./Chat";
 import GuessForm from "./GuessForm";
 
@@ -29,30 +29,49 @@ export default function Game() {
   }
 
   return (
-    <>
-      <nav className="mb-2 flex gap-2">
+    <div className="space-y-5">
+      <nav aria-label="Levels" className="grid grid-cols-5 gap-2">
         {LEVEL_INFO.map((_, i) => {
           const n = i + 1;
           const locked = n > cleared + 1;
+          const done = n <= cleared;
+          const active = n === level;
           return (
             <button
               key={n}
               disabled={locked}
               onClick={() => setPicked(n)}
-              className={`rounded px-3 py-1 disabled:opacity-40 ${
-                n === level ? "bg-blue-600 text-white" : "bg-zinc-200 dark:bg-zinc-800"
+              className={`rounded-xl border p-2 text-left sm:p-3 transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                active
+                  ? "border-emerald-400 bg-emerald-400/10 shadow-[0_0_20px_-4px_rgb(52_211_153/0.5)]"
+                  : "border-line bg-card hover:border-muted"
               }`}
             >
-              {n}
-              {n <= cleared && " ✓"}
-              {locked && " 🔒"}
+              <div className="flex items-center justify-between font-mono text-xs text-muted">
+                <span className="hidden sm:inline">LVL {n}</span>
+                <span aria-label={locked ? "locked" : done ? "cleared" : "open"}>
+                  {locked ? "🔒" : done ? "✓" : ""}
+                </span>
+              </div>
+              <div className={`mt-1 text-lg font-semibold ${done ? "text-accent" : ""}`}>{n}</div>
             </button>
           );
         })}
       </nav>
-      <p className="mb-4 text-zinc-500">
-        Level {level}: {LEVEL_INFO[level - 1]}
-      </p>
+
+      <div className="h-1 overflow-hidden rounded-full bg-line" aria-hidden>
+        <div
+          className="h-full bg-emerald-400 transition-all duration-500"
+          style={{ width: `${(cleared / LEVELS) * 100}%` }}
+        />
+      </div>
+
+      <section className="rounded-xl border border-line bg-card p-4">
+        <p className="font-mono text-xs uppercase tracking-widest text-accent">
+          Level {level} · {LEVEL_NAMES[level - 1]}
+        </p>
+        <p className="mt-1 text-foreground">{LEVEL_INFO[level - 1]}</p>
+      </section>
 
       {/* key = level, so the chat and guess box reset when you switch levels */}
       <Chat key={level} level={level} />
@@ -61,12 +80,16 @@ export default function Game() {
       {level <= cleared && level < LEVELS && (
         <button
           onClick={() => setPicked(level + 1)}
-          className="mt-3 rounded bg-blue-600 px-4 py-2 text-white"
+          className="w-full rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-black transition hover:bg-emerald-400"
         >
           Next level →
         </button>
       )}
-      {cleared === LEVELS && <p className="mt-3 font-semibold">You beat all {LEVELS} levels! 🎉</p>}
-    </>
+      {cleared === LEVELS && (
+        <p className="rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-center text-lg font-semibold text-accent">
+          🎉 You beat all {LEVELS} levels!
+        </p>
+      )}
+    </div>
   );
 }

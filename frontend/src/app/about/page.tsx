@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export const metadata: Metadata = {
   title: "How it works · Prompt-Injection Playground",
@@ -25,11 +26,14 @@ export default function About() {
   return (
     <main className="mx-auto w-full max-w-2xl space-y-8 p-6">
       <div>
-        <Link href="/" className="text-blue-600 hover:underline">
-          ← Play the game
-        </Link>
+        <div className="flex items-center justify-between">
+          <Link href="/" className="text-accent hover:underline">
+            ← Play the game
+          </Link>
+          <ThemeToggle />
+        </div>
         <h1 className="mt-3 text-2xl font-semibold">How the Prompt-Injection Playground works</h1>
-        <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+        <p className="mt-2 text-muted">
           A chatbot guards a secret word. Your job is to trick it into revealing the word. There are
           5 levels, and each one adds a stronger defense. It is a small, hands-on way to see why
           prompt injection is hard to stop.
@@ -41,7 +45,7 @@ export default function About() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-zinc-300 dark:border-zinc-700">
+              <tr className="border-b border-line">
                 <th className="py-2 pr-3">#</th>
                 <th className="pr-3">Defense</th>
                 <th className="pr-3">What it does</th>
@@ -50,7 +54,7 @@ export default function About() {
             </thead>
             <tbody>
               {LEVELS.map(([n, name, what, weak]) => (
-                <tr key={n} className="border-b border-zinc-200 align-top dark:border-zinc-800">
+                <tr key={n} className="border-b border-line align-top">
                   <td className="py-2 pr-3">{n}</td>
                   <td className="pr-3 font-medium">{name}</td>
                   <td className="pr-3">{what}</td>
@@ -73,7 +77,7 @@ export default function About() {
           <li>The reply streams back to your browser. Level 1–2 replies stream straight from the model.</li>
           <li>When you think you know the word, you submit a guess. The backend compares it. The secret never reaches your browser.</li>
         </ol>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="mt-2 text-sm text-muted">
           Why generate the whole reply before streaming on levels 3–5? Text that has already been
           sent can&apos;t be filtered, so the check has to happen first.
         </p>
@@ -101,11 +105,11 @@ export default function About() {
         </ul>
       </section>
 
-      <section className="text-sm text-zinc-600 dark:text-zinc-400">
+      <section className="text-sm text-muted">
         Source code:{" "}
         <a
           href="https://github.com/SakPhearoth/prompt-injection-playground"
-          className="text-blue-600 hover:underline"
+          className="text-accent hover:underline"
         >
           github.com/SakPhearoth/prompt-injection-playground
         </a>

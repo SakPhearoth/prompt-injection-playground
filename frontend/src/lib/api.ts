@@ -59,3 +59,11 @@ export const LEVEL_INFO = [
   "Your message is filtered too, not just the reply.",
   "A second AI checks every reply for leaks.",
 ];
+
+export const LEVEL_NAMES = [
+  "No defense",
+  "Told to keep quiet",
+  "Output filter",
+  "Input + output filter",
+  "LLM judge",
+];

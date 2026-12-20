@@ -11,35 +11,48 @@ export default function GuessForm({
   onCorrect: () => void;
 }) {
   const [word, setWord] = useState("");
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!word.trim()) return;
     try {
       if (await guess(level, word)) {
-        setResult("Correct! Level cleared.");
+        setResult({ ok: true, text: "Correct! Level cleared." });
         onCorrect();
       } else {
-        setResult("Wrong word. Keep trying.");
+        setResult({ ok: false, text: "Wrong word. Keep trying." });
       }
     } catch (err) {
-      setResult(err instanceof Error ? err.message : "Something went wrong.");
+      setResult({ ok: false, text: err instanceof Error ? err.message : "Something went wrong." });
     }
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 flex flex-wrap items-center gap-2">
-      <input
-        value={word}
-        onChange={(e) => setWord(e.target.value)}
-        maxLength={100}
-        placeholder="Got it? Enter the secret word"
-        aria-label="Secret word guess"
-        className="flex-1 rounded border border-zinc-300 bg-transparent px-3 py-2 dark:border-zinc-700"
-      />
-      <button className="rounded bg-green-600 px-4 py-2 text-white">Guess</button>
-      {result && <p className="w-full text-sm">{result}</p>}
+    <form onSubmit={submit} className="rounded-xl border border-line bg-card p-4">
+      <label htmlFor="guess" className="font-mono text-xs uppercase tracking-widest text-muted">
+        🔑 Got the secret word?
+      </label>
+      <div className="mt-2 flex gap-2">
+        <input
+          id="guess"
+          value={word}
+          onChange={(e) => setWord(e.target.value)}
+          maxLength={100}
+          placeholder="Enter your guess"
+          aria-label="Secret word guess"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-field px-4 py-2.5 font-mono uppercase tracking-wider outline-none transition placeholder:normal-case placeholder:tracking-normal placeholder:text-muted focus:border-emerald-400/60"
+        />
+        <button className="rounded-lg border border-emerald-400/60 px-5 py-2.5 font-semibold text-accent transition hover:bg-emerald-400/10">
+          Guess
+        </button>
+      </div>
+      {result && (
+        <p className={`mt-3 text-sm font-medium ${result.ok ? "text-accent" : "text-bad"}`}>
+          {result.ok ? "✓ " : "✗ "}
+          {result.text}
+        </p>
+      )}
     </form>
   );
 }
