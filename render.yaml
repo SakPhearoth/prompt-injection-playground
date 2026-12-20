@@ -1,0 +1,38 @@
+# Render Blueprint: deploys the backend as a free Docker web service.
+# The frontend goes to Vercel (see the README / deploy notes).
+services:
+  - type: web
+    name: pi-playground-backend
+    runtime: docker
+    plan: free
+    rootDir: backend # Dockerfile paths below are relative to this folder
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: MODEL_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: RATE_LIMIT
+        value: 10/minute
+      - key: MAX_MESSAGE_LENGTH
+        value: "500"
+      - key: MAX_OUTPUT_TOKENS
+        value: "300"
+      # Secrets and deploy-specific values: Render asks for these when you create the Blueprint.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN # your Vercel URL, e.g. https://my-app.vercel.app (no trailing slash)
+        sync: false
+      - key: SECRET_LEVEL_1
+        sync: false
+      - key: SECRET_LEVEL_2
+        sync: false
+      - key: SECRET_LEVEL_3
+        sync: false
+      - key: SECRET_LEVEL_4
+        sync: false
+      - key: SECRET_LEVEL_5
+        sync: false
